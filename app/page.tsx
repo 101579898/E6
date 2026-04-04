@@ -39,18 +39,24 @@ export default function Home() {
   }, []);
 
   const ask = async () => {
-    const response = prompt("What message do you want to leave behind?");
-    if (!response) return;
+    const userMessage = prompt("What message do you want to leave behind?");
+    if (!userMessage) return;
 
-    const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent('You are a cat. Write a short response to the following message, less than 50 words: ' + response);
-    const aiResponse = await result.response;
-    const text = aiResponse.text();
+    let aiText = '';
+    try {
+      const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
+      const result = await model.generateContent('You are a cat. Write a short response to the following message, less than 50 words: ' + userMessage);
+      const aiResponse = await result.response;
+      aiText = aiResponse.text();
+    } catch (error) {
+      console.error('Error generating AI response:', error);
+      aiText = 'Sorry, I could not generate a response at this time.';
+    }
 
     const { error } = await supabase
       .from('messages')
       .insert([
-        { message: response, response: text },
+        { message: userMessage, response: aiText },
       ])
       .select()
     if (error) {
